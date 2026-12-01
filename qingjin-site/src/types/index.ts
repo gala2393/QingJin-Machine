@@ -97,8 +97,16 @@ export interface SiteInfo {
   wechatQr: string;
   factoryPhotos: FactoryPhoto[];
   certificates: Certificate[];
+  /** Editable home page copy; absent in older snapshots. */
+  home?: HomeCopy;
   /** Analytics beacon URL; '' disables tracking (local dev, preview builds). */
   trackEndpoint: string;
+}
+
+export interface HomeCopy {
+  heroDesc: { zh: string; en: string };
+  highlights: { zh: string; en: string }[];
+  stats: { value: string; title: { zh: string; en: string }; desc: { zh: string; en: string } }[];
 }
 
 export interface FactoryPhoto {

@@ -11,6 +11,7 @@ import { useCanEdit } from '@/composables/useCanEdit'
 import type {
   Certificate,
   FactoryPhoto,
+  HomeCopy,
   Localized,
   MediaItem,
   SiteImageRef,
@@ -46,6 +47,12 @@ const form = reactive({
   contact: { phone: '', email: '', whatsapp: '', wechat: '' },
   formEndpoint: '',
 })
+const emptyHome = (): HomeCopy => ({
+  heroDesc: emptyL(),
+  highlights: [emptyL(), emptyL(), emptyL()],
+  stats: Array.from({ length: 4 }, () => ({ value: '', title: emptyL(), desc: emptyL() })),
+})
+const home = reactive<HomeCopy>(emptyHome())
 const aboutImage = ref<SiteImageRef | null>(null)
 const wechatQr = ref<SiteImageRef | null>(null)
 const factoryPhotos = ref<PhotoRow[]>([])
@@ -99,6 +106,11 @@ function buildPayload(): SiteSettings {
       wechat: form.contact.wechat.trim(),
     },
     formEndpoint: form.formEndpoint.trim(),
+    home: {
+      heroDesc: trimL(home.heroDesc),
+      highlights: home.highlights.map(trimL),
+      stats: home.stats.map((s) => ({ value: s.value.trim(), title: trimL(s.title), desc: trimL(s.desc) })),
+    },
     aboutImage: aboutImage.value ? { mediaId: aboutImage.value.mediaId, url: aboutImage.value.url } : null,
     wechatQr: wechatQr.value ? { mediaId: wechatQr.value.mediaId, url: wechatQr.value.url } : null,
     factoryPhotos: factoryPhotos.value.map((p) => ({
@@ -135,6 +147,13 @@ function fill(s: SiteSettingsResponse) {
     wechat: s.contact?.wechat ?? '',
   }
   form.formEndpoint = s.formEndpoint ?? ''
+  const h = emptyHome()
+  home.heroDesc = copyL(s.home?.heroDesc)
+  home.highlights = h.highlights.map((_, i) => copyL(s.home?.highlights?.[i]))
+  home.stats = h.stats.map((_, i) => {
+    const x = s.home?.stats?.[i]
+    return { value: x?.value ?? '', title: copyL(x?.title), desc: copyL(x?.desc) }
+  })
   aboutImage.value = s.aboutImage ? { ...s.aboutImage } : null
   wechatQr.value = s.wechatQr ? { ...s.wechatQr } : null
   factoryPhotos.value = (s.factoryPhotos ?? []).map((p) => ({
@@ -356,6 +375,57 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
         </el-row>
       </section>
 
+      <!-- 首页文案 -->
+      <section class="page-card block">
+        <h2 class="section-title">首页文案 <span class="meta">清空某项并保存会恢复为默认文字</span></h2>
+        <el-row :gutter="16">
+          <el-col :xs="24" :md="12">
+            <el-form-item label="首页简介（中文）">
+              <el-input v-model="home.heroDesc.zh" type="textarea" :rows="4" maxlength="500" show-word-limit />
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :md="12">
+            <el-form-item label="首页简介（英文）">
+              <el-input v-model="home.heroDesc.en" type="textarea" :rows="4" maxlength="500" show-word-limit />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <h3 class="sub-title">简介下方卖点（3 项）</h3>
+        <el-row v-for="(item, i) in home.highlights" :key="i" :gutter="16">
+          <el-col :xs="24" :md="12">
+            <el-form-item :label="`卖点 ${i + 1}（中文）`">
+              <el-input v-model="item.zh" maxlength="100" />
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :md="12">
+            <el-form-item :label="`卖点 ${i + 1}（英文）`">
+              <el-input v-model="item.en" maxlength="100" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <h3 class="sub-title">数据统计卡片（4 张）</h3>
+        <p class="help">数字和标题中可使用 {models}（机型总数）与 {series}（系列数），发布时自动换成当前数量。</p>
+        <div v-for="(s, i) in home.stats" :key="i" class="stat-block">
+          <el-row :gutter="16">
+            <el-col :xs="24" :md="4">
+              <el-form-item :label="`卡片 ${i + 1} 大字`">
+                <el-input v-model="s.value" maxlength="20" />
+              </el-form-item>
+            </el-col>
+            <el-col :xs="24" :md="10">
+              <el-form-item label="标题（中文）"><el-input v-model="s.title.zh" maxlength="100" /></el-form-item>
+              <el-form-item label="说明（中文）"><el-input v-model="s.desc.zh" maxlength="200" /></el-form-item>
+            </el-col>
+            <el-col :xs="24" :md="10">
+              <el-form-item label="标题（英文）"><el-input v-model="s.title.en" maxlength="100" /></el-form-item>
+              <el-form-item label="说明（英文）"><el-input v-model="s.desc.en" maxlength="200" /></el-form-item>
+            </el-col>
+          </el-row>
+        </div>
+      </section>
+
       <!-- 联系方式 -->
       <section class="page-card block">
         <h2 class="section-title">联系方式</h2>
@@ -521,6 +591,17 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
   font-size: 12px;
   font-weight: 400;
   color: var(--el-text-color-secondary);
+}
+
+.sub-title {
+  margin: 8px 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stat-block {
+  padding-top: 8px;
+  border-top: 1px dashed var(--el-border-color);
 }
 
 .help {

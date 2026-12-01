@@ -21,28 +21,31 @@ const { lang } = Astro.params as { lang: Lang };
 
 const featuredMachines = getFeaturedMachines();
 
-const stats = [
-  {
-    num: String(catalogCounts.models),
-    title: t(lang, 'home.statModels', catalogCounts),
-    desc: t(lang, 'home.statModelsSub'),
-  },
-  {
-    num: String(catalogCounts.series),
-    title: t(lang, 'home.statCats', catalogCounts),
-    desc: t(lang, 'home.statCatsSub'),
-  },
-  {
-    num: 'CE',
-    title: t(lang, 'home.statCerts'),
-    desc: t(lang, 'home.statCertsSub'),
-  },
-  {
-    num: '100%',
-    title: t(lang, 'home.statDirect'),
-    desc: t(lang, 'home.statDirectSub'),
-  },
+const fill = (s: string) =>
+  s.replace(/\{(models|series)\}/g, (_m, k: 'models' | 'series') => String(catalogCounts[k]));
+const home = siteInfo.home;
+const heroDesc = home?.heroDesc?.[lang] || t(lang, 'home.heroDesc');
+const defaultHighlights = [
+  lang === 'zh' ? '一件批发价' : 'Wholesale Rates',
+  lang === 'zh' ? '支持寄样免费测试' : 'Free Sample Testing',
+  lang === 'zh' ? 'CE 欧盟安全认证' : 'CE Certified Quality',
 ];
+const highlights = defaultHighlights.map((d, i) => home?.highlights?.[i]?.[lang] || d);
+
+const defaultStats = [
+  { num: String(catalogCounts.models), title: t(lang, 'home.statModels', catalogCounts), desc: t(lang, 'home.statModelsSub') },
+  { num: String(catalogCounts.series), title: t(lang, 'home.statCats', catalogCounts), desc: t(lang, 'home.statCatsSub') },
+  { num: 'CE', title: t(lang, 'home.statCerts'), desc: t(lang, 'home.statCertsSub') },
+  { num: '100%', title: t(lang, 'home.statDirect'), desc: t(lang, 'home.statDirectSub') },
+];
+const stats = defaultStats.map((d, i) => {
+  const s = home?.stats?.[i];
+  return {
+    num: s?.value ? fill(s.value) : d.num,
+    title: s?.title?.[lang] ? fill(s.title[lang]) : d.title,
+    desc: s?.desc?.[lang] || d.desc,
+  };
+});
 
 const whyItems = [
   {
@@ -89,7 +92,7 @@ const certStrip = siteInfo.certificates.slice(0, 5).map((c) => ({ img: c.image, 
           </h1>
 
           <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
-            {t(lang, 'home.heroDesc')}
+            {heroDesc}
           </p>
 
           <ModelSearch lang={lang} />
@@ -119,19 +122,19 @@ const certStrip = siteInfo.certificates.slice(0, 5).map((c) => ({ img: c.image, 
               <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
               </svg>
-              {lang === 'zh' ? '一件批发价' : 'Wholesale Rates'}
+              {highlights[0]}
             </span>
             <span class="flex items-center gap-1.5">
               <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
               </svg>
-              {lang === 'zh' ? '支持寄样免费测试' : 'Free Sample Testing'}
+              {highlights[1]}
             </span>
             <span class="flex items-center gap-1.5">
               <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
               </svg>
-              {lang === 'zh' ? 'CE 欧盟安全认证' : 'CE Certified Quality'}
+              {highlights[2]}
             </span>
           </div>
         </div>

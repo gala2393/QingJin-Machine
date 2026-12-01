@@ -35,6 +35,22 @@ const PhotoTitle = bilingual(100);
 const PhotoDesc = bilingual(300);
 const CertTitle = bilingual(200);
 
+const HomeText = bilingual(500);
+const HomeShort = bilingual(100);
+const HomeDesc = bilingual(200);
+
+class HomeStatDto {
+  @IsString() @MaxLength(20) value: string;
+  @IsObject() @ValidateNested() @Type(() => HomeShort) title: InstanceType<typeof HomeShort>;
+  @IsObject() @ValidateNested() @Type(() => HomeDesc) desc: InstanceType<typeof HomeDesc>;
+}
+
+class HomeDto {
+  @IsObject() @ValidateNested() @Type(() => HomeText) heroDesc: InstanceType<typeof HomeText>;
+  @IsArray() @ArrayMaxSize(3) @ValidateNested({ each: true }) @Type(() => HomeShort) highlights: InstanceType<typeof HomeShort>[];
+  @IsArray() @ArrayMaxSize(4) @ValidateNested({ each: true }) @Type(() => HomeStatDto) stats: HomeStatDto[];
+}
+
 class ContactDto {
   @IsString() @MaxLength(100) phone: string;
   @IsString() @MaxLength(100) @ValidateIf((o: ContactDto) => o.email !== '') @IsEmail({}, { message: '邮箱格式不正确' }) email: string;
@@ -73,6 +89,8 @@ export class SiteSettingsDto {
 
   @IsOptional() @ValidateNested() @Type(() => ImageRefDto) aboutImage: ImageRefDto | null;
   @IsOptional() @ValidateNested() @Type(() => ImageRefDto) wechatQr?: ImageRefDto | null;
+
+  @IsOptional() @IsObject() @ValidateNested() @Type(() => HomeDto) home?: HomeDto;
 
   @IsArray() @ArrayMaxSize(30) @ValidateNested({ each: true }) @Type(() => FactoryPhotoDto) factoryPhotos: FactoryPhotoDto[];
   @IsArray() @ArrayMaxSize(30) @ValidateNested({ each: true }) @Type(() => CertificateDto) certificates: CertificateDto[];

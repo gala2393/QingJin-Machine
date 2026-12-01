@@ -187,5 +187,71 @@
       "type": "Inspection Report"
     }
   ],
+  "home": {
+    "heroDesc": {
+      "zh": "青瑾机械是一家专业包装机械设备制造商，涵盖分装机、立式包装机、液体膏体灌装机、真空包装机及自动化上料输送设备。工厂直销，一件也是批发价，支持寄样免费测试。",
+      "en": "Qing Jin Machinery is a packaging machinery manufacturer producing intelligent filling machines, vertical form fill seal packaging machines, liquid and paste fillers, vacuum packaging machines, feeders, and conveyors. Factory direct sales, one piece is wholesale price, supporting free sample testing."
+    },
+    "highlights": [
+      {
+        "zh": "一件批发价",
+        "en": "Wholesale Rates"
+      },
+      {
+        "zh": "支持寄样免费测试",
+        "en": "Free Sample Testing"
+      },
+      {
+        "zh": "CE 欧盟安全认证",
+        "en": "CE Certified Quality"
+      }
+    ],
+    "stats": [
+      {
+        "value": "{models}",
+        "title": {
+          "zh": "{models} 款设备型号",
+          "en": "{models} Models"
+        },
+        "desc": {
+          "zh": "现货供应 规格齐全",
+          "en": "In stock, diverse specs"
+        }
+      },
+      {
+        "value": "{series}",
+        "title": {
+          "zh": "{series} 大核心系列",
+          "en": "{series} Core Series"
+        },
+        "desc": {
+          "zh": "分装/包装/灌装/真空/输送",
+          "en": "Filling/Packing/Liquid/Vacuum/Conveyor"
+        }
+      },
+      {
+        "value": "CE",
+        "title": {
+          "zh": "CE 欧盟安全认证",
+          "en": "CE Certified"
+        },
+        "desc": {
+          "zh": "符合机械与EMC双指令",
+          "en": "Machinery & EMC Directive compliance"
+        }
+      },
+      {
+        "value": "100%",
+        "title": {
+          "zh": "工厂直销 批发价格",
+          "en": "Factory Direct Pricing"
+        },
+        "desc": {
+          "zh": "无中间商差价 支持定制",
+          "en": "Wholesale rates, customization available"
+        }
+      }
+    ]
+  },
   "trackEndpoint": ""
 }

@@ -4,6 +4,31 @@ import { mediaUrl } from '../common/media-url';
 
 export type L = { zh: string; en: string };
 
+export interface HomeStat { value: string; title: L; desc: L }
+/** Editable copy on the home page. Titles and values may use {models} and {series}, filled from the live catalogue at build time. */
+export interface HomeCopy { heroDesc: L; highlights: L[]; stats: HomeStat[] }
+
+export const HOME_HIGHLIGHT_COUNT = 3;
+export const HOME_STAT_COUNT = 4;
+
+export const DEFAULT_HOME: HomeCopy = {
+  heroDesc: {
+    zh: '青瑾机械是一家专业包装机械设备制造商，涵盖分装机、立式包装机、液体膏体灌装机、真空包装机及自动化上料输送设备。工厂直销，一件也是批发价，支持寄样免费测试。',
+    en: 'Qing Jin Machinery is a packaging machinery manufacturer producing intelligent filling machines, vertical form fill seal packaging machines, liquid and paste fillers, vacuum packaging machines, feeders, and conveyors. Factory direct sales, one piece is wholesale price, supporting free sample testing.',
+  },
+  highlights: [
+    { zh: '一件批发价', en: 'Wholesale Rates' },
+    { zh: '支持寄样免费测试', en: 'Free Sample Testing' },
+    { zh: 'CE 欧盟安全认证', en: 'CE Certified Quality' },
+  ],
+  stats: [
+    { value: '{models}', title: { zh: '{models} 款设备型号', en: '{models} Models' }, desc: { zh: '现货供应 规格齐全', en: 'In stock, diverse specs' } },
+    { value: '{series}', title: { zh: '{series} 大核心系列', en: '{series} Core Series' }, desc: { zh: '分装/包装/灌装/真空/输送', en: 'Filling/Packing/Liquid/Vacuum/Conveyor' } },
+    { value: 'CE', title: { zh: 'CE 欧盟安全认证', en: 'CE Certified' }, desc: { zh: '符合机械与EMC双指令', en: 'Machinery & EMC Directive compliance' } },
+    { value: '100%', title: { zh: '工厂直销 批发价格', en: 'Factory Direct Pricing' }, desc: { zh: '无中间商差价 支持定制', en: 'Wholesale rates, customization available' } },
+  ],
+};
+
 /** What the database stores under SiteSetting key "site": images are media ids. */
 export interface StoredSiteSettings {
   name: L;
@@ -18,6 +43,7 @@ export interface StoredSiteSettings {
   aboutImage: string | null;
   /** WeChat QR code shown on the Contact page. */
   wechatQr: string | null;
+  home: HomeCopy;
 }
 
 /** What the showcase site reads from src/data/site.json (qingjin-site/src/types SiteInfo). */
@@ -34,6 +60,7 @@ export interface PublishedSiteSettings {
   wechatQr: string;
   factoryPhotos: { image: string; title: L; desc: L }[];
   certificates: { image: string; title: L; type: string }[];
+  home: HomeCopy;
 }
 
 export const SITE_SETTINGS_KEY = 'site';
@@ -44,6 +71,24 @@ const asL = (v: unknown): L => {
   const o = (v ?? {}) as Partial<L>;
   return { zh: typeof o.zh === 'string' ? o.zh : '', en: typeof o.en === 'string' ? o.en : '' };
 };
+
+/** Always yields exactly the fixed number of slots; a missing or blank field falls back to the default text. */
+export function normalizeHome(raw: unknown): HomeCopy {
+  const v = (raw ?? {}) as Record<string, any>;
+  const pick = (x: unknown, d: L): L => {
+    const l = asL(x);
+    return { zh: l.zh.trim() || d.zh, en: l.en.trim() || d.en };
+  };
+  const arr = (x: unknown): any[] => (Array.isArray(x) ? x : []);
+  return {
+    heroDesc: pick(v.heroDesc, DEFAULT_HOME.heroDesc),
+    highlights: DEFAULT_HOME.highlights.map((d, i) => pick(arr(v.highlights)[i], d)),
+    stats: DEFAULT_HOME.stats.map((d, i) => {
+      const s = arr(v.stats)[i] ?? {};
+      return { value: typeof s.value === 'string' && s.value.trim() ? s.value : d.value, title: pick(s.title, d.title), desc: pick(s.desc, d.desc) };
+    }),
+  };
+}
 
 /** Tolerates older rows (the original site.json had no photo/certificate lists) and missing keys. */
 export function normalizeStored(raw: unknown): StoredSiteSettings {
@@ -60,6 +105,7 @@ export function normalizeStored(raw: unknown): StoredSiteSettings {
     formEndpoint: str(v.formEndpoint),
     aboutImage: typeof v.aboutImage === 'string' && v.aboutImage ? v.aboutImage : null,
     wechatQr: typeof v.wechatQr === 'string' && v.wechatQr ? v.wechatQr : null,
+    home: normalizeHome(v.home),
     factoryPhotos: Array.isArray(v.factoryPhotos)
       ? v.factoryPhotos.filter((p: any) => typeof p?.mediaId === 'string').map((p: any) => ({ mediaId: p.mediaId, title: asL(p.title), desc: asL(p.desc) }))
       : [],
@@ -131,6 +177,7 @@ export async function buildPublishedSettings(prisma: PrismaClient): Promise<{ si
     wechatQr: s.wechatQr && paths.has(s.wechatQr) ? src(s.wechatQr) : '',
     factoryPhotos: s.factoryPhotos.filter((p) => paths.has(p.mediaId)).map((p) => ({ image: src(p.mediaId), title: p.title, desc: p.desc })),
     certificates: s.certificates.filter((p) => paths.has(p.mediaId)).map((p) => ({ image: src(p.mediaId), title: p.title, type: p.type })),
+    home: s.home,
   };
   const siteFiles = [...new Set(referencedMediaIds(s).filter((id) => paths.has(id)).map((id) => paths.get(id)!))];
   return { site, siteFiles };

@@ -13,7 +13,7 @@ import { isDeepStrictEqual } from 'node:util';
 import sharp from 'sharp';
 import { compactModel } from '../common/media-url';
 import { buildSiteData, SiteCategory, SiteMachine as ExportedMachine } from '../publish/site-export';
-import { buildPublishedSettings, PublishedSiteSettings, StoredSiteSettings } from '../settings/site-settings';
+import { buildPublishedSettings, normalizeHome, PublishedSiteSettings, StoredSiteSettings } from '../settings/site-settings';
 
 /** The original hand-maintained JSON also carries internal fields that are never published. */
 type SiteMachine = Omit<ExportedMachine, 'featured'> & { source?: unknown; notes?: string };
@@ -232,6 +232,7 @@ async function importSiteSettings(site: SiteJson) {
     formEndpoint: site.formEndpoint ?? '',
     aboutImage: site.aboutImage ? await importSiteImage(site.aboutImage) : null,
     wechatQr: site.wechatQr ? await importSiteImage(site.wechatQr) : null,
+    home: normalizeHome((site as { home?: unknown }).home),
     factoryPhotos: [],
     certificates: [],
   };

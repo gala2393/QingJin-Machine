@@ -331,6 +331,18 @@ export interface Certificate extends SiteImageRef {
   type: string
 }
 
+export interface HomeStat {
+  value: string
+  title: Localized
+  desc: Localized
+}
+
+export interface HomeCopy {
+  heroDesc: Localized
+  highlights: Localized[]
+  stats: HomeStat[]
+}
+
 export interface SiteSettings {
   name: Localized
   tagline: Localized
@@ -341,6 +353,7 @@ export interface SiteSettings {
   formEndpoint: string
   aboutImage: SiteImageRef | null
   wechatQr: SiteImageRef | null
+  home: HomeCopy
   factoryPhotos: FactoryPhoto[]
   certificates: Certificate[]
 }
