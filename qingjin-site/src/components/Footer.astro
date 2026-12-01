@@ -10,6 +10,8 @@ interface Props {
 const { lang } = Astro.props;
 const currentYear = new Date().getFullYear();
 const icpRecordNumber = import.meta.env.ICP_RECORD_NUMBER?.trim() ?? '';
+const policeRecordNumber = import.meta.env.POLICE_RECORD_NUMBER?.trim() ?? '';
+const policeRecordCode = policeRecordNumber.match(/^[\u4e00-\u9fff]+公网安备(\d{14})号$/)?.[1];
 ---
 
 <footer class="bg-navy text-slate-300 pt-16 pb-12 border-t border-slate-800">
@@ -152,18 +154,32 @@ const icpRecordNumber = import.meta.env.ICP_RECORD_NUMBER?.trim() ?? '';
         <span>Made in Quanzhou, Fujian</span>
       </div>
     </div>
-    {icpRecordNumber && (
-      <p class="mt-4 text-center sm:text-left text-xs text-slate-400">
-        <a
-          href="https://beian.miit.gov.cn/"
-          target="_blank"
-          rel="noopener noreferrer"
-          lang="zh-CN"
-          class="hover:text-white hover:underline underline-offset-4 focus:outline-hidden focus:ring-2 focus:ring-brand-blue rounded-sm"
-        >
-          {icpRecordNumber}
-        </a>
-      </p>
+    {(icpRecordNumber || policeRecordCode) && (
+      <div class="mt-4 flex flex-col sm:flex-row sm:flex-wrap items-center gap-3 sm:gap-x-6 text-xs text-slate-400">
+        {icpRecordNumber && (
+          <a
+            href="https://beian.miit.gov.cn/"
+            target="_blank"
+            rel="noopener noreferrer"
+            lang="zh-CN"
+            class="hover:text-white hover:underline underline-offset-4 focus:outline-hidden focus:ring-2 focus:ring-brand-blue rounded-sm"
+          >
+            {icpRecordNumber}
+          </a>
+        )}
+        {policeRecordCode && (
+          <a
+            href={`https://beian.mps.gov.cn/#/query/webSearch?code=${policeRecordCode}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            lang="zh-CN"
+            class="inline-flex items-center gap-1.5 hover:text-white hover:underline underline-offset-4 focus:outline-hidden focus:ring-2 focus:ring-brand-blue rounded-sm"
+          >
+            <img src="/images/brand/police-badge.png" alt="" aria-hidden="true" width="20" height="20" class="shrink-0 object-contain" />
+            <span>{policeRecordNumber}</span>
+          </a>
+        )}
+      </div>
     )}
   </div>
 </footer>
